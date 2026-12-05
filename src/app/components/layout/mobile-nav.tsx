@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Vote, BarChart3, History, HelpCircle, User } from 'lucide-react'
+import { Home, Vote, BarChart3, History, HelpCircle, User, Building2 } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: Home },
   { name: 'Elections', href: '/elections', icon: Vote },
+  { name: 'Organizations', href: '/organizations', icon: Building2 },
   { name: 'Results', href: '/results', icon: BarChart3 },
   { name: 'My Votes', href: '/my-votes', icon: History },
   { name: 'Profile', href: '/profile', icon: User },
@@ -22,21 +23,18 @@ export function MobileNavigation() {
       <div className="flex justify-around items-center">
         {navigation.map((item) => {
           const Icon = item.icon
-          const isActive = pathname === item.href
-
+          const isActive = pathname === item.href || (item.href === '/organizations' && pathname.startsWith('/organizations/'))
           return (
             <Link
               key={item.name}
               href={item.href}
               className={cn(
-                "flex flex-col items-center py-2 px-3 text-xs font-medium transition-all flex-1 rounded-md",
-                isActive
-                  ? "text-blue-600 bg-blue-50 shadow-inner"
-                  : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
+                'flex flex-col items-center py-2 px-2 text-xs font-medium transition-all flex-1 rounded-md',
+                isActive ? 'text-blue-600 bg-blue-50 shadow-inner' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
               )}
             >
               <Icon className="h-5 w-5 mb-1" />
-              <span className="text-[11px]">{item.name}</span>
+              <span className="text-[10px]">{item.name}</span>
             </Link>
           )
         })}

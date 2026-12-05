@@ -36,17 +36,33 @@ create table if not exists public.organization_members (
 );
 create index if not exists organization_members_user_idx on public.organization_members (user_id, organization_id);
 
+-- SECURITY DEFINER avoids recursive RLS evaluation when policies need to determine
+-- whether the current user belongs to an organization.
+create or replace function public.is_organization_member(target_organization_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.organization_members m
+    where m.organization_id = target_organization_id
+      and m.user_id = (select auth.uid())
+  );
+$$;
+revoke all on function public.is_organization_member(uuid) from public;
+grant execute on function public.is_organization_member(uuid) to authenticated;
+
 alter table public.organizations enable row level security;
 alter table public.organization_members enable row level security;
 
+drop policy if exists "organizations_read_applicant_member_or_platform_admin" on public.organizations;
 create policy "organizations_read_applicant_member_or_platform_admin"
   on public.organizations for select to authenticated
   using (
     created_by = (select auth.uid())
-    or exists (
-      select 1 from public.organization_members m
-      where m.organization_id = id and m.user_id = (select auth.uid())
-    )
+    or public.is_organization_member(id)
     or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
   );
 
@@ -69,14 +85,11 @@ create policy "organization_members_read_self_org_or_platform_admin"
   using (
     user_id = (select auth.uid())
     or (auth.jwt() -> 'app_metadata' ->> 'role') = 'admin'
-    or exists (
-      select 1 from public.organization_members own
-      where own.organization_id = organization_id and own.user_id = (select auth.uid())
-    )
+    or public.is_organization_member(organization_id)
   );
 
--- Membership changes are performed by the trusted review route under the
--- platform-admin RLS policy. No direct browser insert/update/delete is granted.
+-- Membership changes are performed by the platform-admin review route under the
+-- policy below. No direct browser insert/update/delete is granted to ordinary users.
 create policy "organization_members_platform_admin_manage"
   on public.organization_members for all to authenticated
   using ((auth.jwt() -> 'app_metadata' ->> 'role') = 'admin')
