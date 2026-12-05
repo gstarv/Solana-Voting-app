@@ -1,93 +1,31 @@
 'use client'
 
+import Link from 'next/link'
+import { useState } from 'react'
+import { ArrowRight, ArrowUpRight, Bell, Building2, CalendarDays, CheckCircle2, Clock3, Compass, Plus, ShieldCheck, Sparkles, Vote, WalletCards } from 'lucide-react'
 import { LayoutWrapper } from '@/app/components/layout/layout-wrapper'
-import { WelcomeSection } from '@/components/dashboard/welcome-section'
-import { QuickStats } from '@/components/dashboard/quick-stats'
-import { NotificationsPanel } from '@/components/dashboard/notification-panel'
-import { SystemStatus } from '@/components/dashboard/system-status'
-import { ActiveElections } from '@/components/dashboard/active-election'
-import { UpcomingElections } from '@/components/dashboard/upcoming-election'
-import { RecentActivity } from '@/components/dashboard/recent-activity'
-import { QuickActions } from '@/components/dashboard/quick-actions'
-import { Footer } from '@/components/layout/footer' // Import the Footer component
+
+const sampleElections = [
+  { title: 'Student Union President', organization: 'North Campus', status: 'Voting open', tone: 'green', date: 'Closes today · 6:00 PM', turnout: '68%' },
+  { title: 'Faculty Senate Representative', organization: 'School of Science', status: 'Upcoming', tone: 'amber', date: 'Opens Dec 12, 2026', turnout: '—' },
+  { title: 'Graduate Council', organization: 'Graduate Association', status: 'Results published', tone: 'slate', date: 'Closed Dec 02, 2026', turnout: '81%' },
+]
+const statusClasses = { green: 'bg-[#e9f2e8] text-[#315d42]', amber: 'bg-[#f7f0dc] text-[#74551b]', slate: 'bg-[#eef0ed] text-[#46564d]' }
 
 export default function DashboardPage() {
-  // ✅ Matches QuickStatsProps perfectly
-  const stats = {
-    totalElections: 12,
-    votedCount: 2750,
-    activeElections: 2,
-    upcomingElections: 3,
-  }
+  const [activeTab, setActiveTab] = useState<'all' | 'open' | 'upcoming'>('all')
+  const elections = sampleElections.filter((election) => activeTab === 'all' || (activeTab === 'open' ? election.status === 'Voting open' : election.status === 'Upcoming'))
 
-  const activeElections = [
-    {
-      id: '1',
-      title: 'Student Union Presidential Election',
-      location: 'Main Campus',
-      timeRemaining: '2h 45m left',
-      eligibleVoters: '3,400',
-      votedCount: '2,100',
-      participationRate: 62,
-      status: 'active' as const,
-      canVote: true,
-    },
-    {
-      id: '2',
-      title: 'Faculty Senate Election',
-      location: 'Science Auditorium',
-      timeRemaining: '30m left',
-      eligibleVoters: '800',
-      votedCount: '650',
-      participationRate: 81,
-      status: 'ending-soon' as const,
-      canVote: false,
-    },
-  ]
-
-  const upcomingElections = [
-    {
-      id: '3',
-      title: 'Departmental Representative Election',
-      location: 'ICT Hall',
-      startDate: 'Oct 18, 2025',
-      positions: '3',
-      status: 'upcoming' as const,
-    },
-  ]
-
-  return (
-    <LayoutWrapper>
-      <div className="space-y-6">
-        {/* Welcome Section */}
-        <WelcomeSection />
-
-        {/* Quick Stats and Notifications */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <QuickStats stats={stats} />
-          </div>
-          <div className="space-y-6">
-            <NotificationsPanel />
-            <SystemStatus />
-          </div>
-        </div>
-
-        {/* Active Elections */}
-        <ActiveElections elections={activeElections} />
-
-        {/* Upcoming Elections & Recent Activity */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <UpcomingElections elections={upcomingElections} />
-          <RecentActivity />
-        </div>
-
-        {/* Quick Actions */}
-        <QuickActions />
-
-        {/* Footer added directly */}
-        <Footer compact={true} />
-      </div>
-    </LayoutWrapper>
-  )
+  return <LayoutWrapper><div className="space-y-7 pb-10">
+    <div className="flex flex-wrap items-center justify-between gap-4 motion-rise"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#426c52]">Your voting space</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#17231f]">Welcome to VoteChain</h1><p className="mt-2 text-sm text-[#52615a]">Follow elections, review ballots, and keep up with your organization.</p></div><Link href="/demo" className="interactive-link inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#173b31] px-4 text-sm font-semibold text-white hover:bg-[#215b47]"><Vote className="h-4 w-4" /> Open voting demo</Link></div>
+    <div role="note" className="flex items-start gap-3 rounded-2xl border border-[#cbdcc6] bg-[#edf4e9] p-4 motion-rise-delay-1"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-[#426c52]"><Sparkles className="h-4 w-4" /></span><div className="flex-1"><p className="text-sm font-semibold text-[#294b36]">This dashboard contains sample data</p><p className="mt-1 text-xs leading-5 text-[#465e4d]">The elections and activity below are illustrative. The separate ballot demo runs on Solana Devnet and is not a production election.</p></div><Link href="/demo" className="hidden items-center gap-1 text-xs font-semibold text-[#315e45] hover:underline sm:inline-flex">Try it <ArrowRight className="h-3.5 w-3.5" /></Link></div>
+    <section aria-label="Sample election summary" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[{ title: 'Elections followed', value: '12', icon: CalendarDays }, { title: 'Open now', value: '02', icon: Vote }, { title: 'Participation', value: '68%', icon: CheckCircle2 }, { title: 'Next ballot', value: 'Dec 12', icon: Clock3 }].map(({ title, value, icon: Icon }, index) => <article key={title} className={`interactive-card rounded-2xl border border-[#17231f]/10 bg-white p-5 shadow-sm motion-rise-delay-${Math.min(index + 1, 2)}`}><div className="flex items-center justify-between"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#eef3eb] text-[#426c52]"><Icon className="h-5 w-5" /></span><span className="text-[10px] font-semibold text-[#52615a]">SAMPLE</span></div><p className="mt-5 text-3xl font-semibold tracking-tight text-[#17231f]">{value}</p><p className="mt-1 text-sm text-[#52615a]">{title}</p></article>)}</section>
+    <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <section className="overflow-hidden rounded-2xl border border-[#17231f]/10 bg-white shadow-sm"><div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#17231f]/10 px-5 py-5 sm:px-6"><div><h2 className="text-lg font-semibold tracking-tight">Elections</h2><p className="mt-1 text-xs text-[#52615a]">A preview of the voter experience</p></div><div aria-label="Filter sample elections" className="flex gap-1 rounded-xl bg-[#f0f2ed] p-1">{(['all', 'open', 'upcoming'] as const).map((tab) => <button key={tab} type="button" aria-pressed={activeTab === tab} onClick={() => setActiveTab(tab)} className={`rounded-lg px-3 py-2 text-xs font-semibold capitalize transition-colors ${activeTab === tab ? 'bg-white text-[#173b31] shadow-sm' : 'text-[#52615a] hover:text-[#173b31]'}`}>{tab}</button>)}</div></div>
+        <div className="divide-y divide-[#17231f]/10">{elections.map((election) => <article key={election.title} className="flex flex-col gap-4 px-5 py-5 transition-colors hover:bg-[#fbfcf9] sm:flex-row sm:items-center sm:px-6"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#f0f3ed] text-[#426c52]"><Building2 className="h-5 w-5" /></span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold text-[#23352b]">{election.title}</h3><span className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${statusClasses[election.tone as keyof typeof statusClasses]}`}>{election.status}</span></div><p className="mt-1 text-xs text-[#52615a]">{election.organization} <span className="px-1">·</span> {election.date}</p></div><div className="flex items-center justify-between gap-4 sm:justify-end"><div className="text-right"><p className="text-sm font-semibold text-[#344a3c]">{election.turnout}</p><p className="text-[10px] text-[#52615a]">participation</p></div>{election.status === 'Voting open' ? <Link href="/demo" className="interactive-link inline-flex min-h-10 items-center gap-1 rounded-lg bg-[#edf3e9] px-3 text-xs font-semibold text-[#315d42] hover:bg-[#dfeadb]">View ballot <ArrowUpRight className="h-3.5 w-3.5" /></Link> : <span className="rounded-lg border border-[#17231f]/15 px-3 py-2 text-xs font-semibold text-[#52615a]">Preview only</span>}</div></article>)}</div>{elections.length === 0 && <p className="px-6 py-10 text-center text-sm text-[#52615a]">No sample elections in this category.</p>}<div className="border-t border-[#17231f]/10 px-5 py-4 sm:px-6"><Link href="/demo" className="inline-flex items-center gap-1 text-xs font-semibold text-[#315e45] hover:underline">Explore the interactive ballot <ArrowRight className="h-3.5 w-3.5" /></Link></div></section>
+      <aside className="space-y-5"><section className="rounded-2xl border border-[#17231f]/10 bg-white p-5 shadow-sm"><div className="flex items-center justify-between"><div><h2 className="font-semibold">Quick actions</h2><p className="mt-1 text-xs text-[#52615a]">Choose your next step</p></div><Compass className="h-5 w-5 text-[#52615a]" /></div><div className="mt-4 space-y-2">{[{ href: '/demo', title: 'Try a sample ballot', detail: 'Solana Devnet demo', icon: Vote }, { href: '/organizations', title: 'Set up an organization', detail: 'Apply to manage elections', icon: Building2 }, { href: '/settings', title: 'Notification settings', detail: 'Manage your preferences', icon: Bell }].map(({ href, title, detail, icon: Icon }) => <Link key={href} href={href} className="interactive-card group flex items-center gap-3 rounded-xl bg-[#f5f7f3] p-3 hover:bg-[#edf3e9]"><span className="grid h-9 w-9 place-items-center rounded-lg bg-white text-[#426c52]"><Icon className="h-4 w-4" /></span><span className="flex-1"><span className="block text-xs font-semibold text-[#23352b]">{title}</span><span className="mt-0.5 block text-[10px] text-[#52615a]">{detail}</span></span><ArrowRight className="h-4 w-4 text-[#52615a] transition-transform group-hover:translate-x-1" /></Link>)}</div></section><section className="rounded-2xl bg-[#173b31] p-5 text-white"><span className="grid h-10 w-10 place-items-center rounded-xl bg-white/10 text-[#e2f79b]"><ShieldCheck className="h-5 w-5" /></span><h2 className="mt-4 font-semibold">Security, made visible</h2><p className="mt-2 text-xs leading-5 text-[#e0e9e3]">The prototype never asks for a recovery phrase. Your wallet shows transaction details before you approve.</p><Link href="/demo" className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#e2f79b] hover:underline">Learn by trying the demo <ArrowRight className="h-3.5 w-3.5" /></Link></section></aside>
+    </div>
+    <section className="rounded-2xl border border-dashed border-[#8da18d] bg-[#eef2e9] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"><div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#426c52]"><Building2 className="h-5 w-5" /></span><div><h2 className="font-semibold">Bring your organization to VoteChain</h2><p className="mt-1 text-xs leading-5 text-[#46564d]">Apply to create an organization space. Applications are reviewed before access is enabled.</p></div></div><Link href="/organizations" className="interactive-link mt-4 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl bg-white px-4 text-xs font-semibold text-[#315e45] shadow-sm sm:mt-0"><Plus className="h-4 w-4" /> Apply for an organization</Link></section>
+    <div className="flex items-center justify-center gap-2 text-center text-[11px] text-[#52615a]"><WalletCards className="h-3.5 w-3.5" /> Dashboard preview uses illustrative content. The demo ballot is a separate Devnet prototype.</div>
+  </div></LayoutWrapper>
 }

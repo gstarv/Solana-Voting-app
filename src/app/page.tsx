@@ -1,54 +1,71 @@
 'use client'
 
 import Link from 'next/link'
-import { Shield, Vote, Users, Lock, ArrowRight } from 'lucide-react'
-import { Footer } from '@/app/components/layout/footer'
+import { useState } from 'react'
+import {
+  ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Check, CheckCircle2,
+  ChevronRight, CircleDot, Fingerprint, LockKeyhole, Menu, ShieldCheck,
+  Sparkles, Vote, WalletCards, X,
+} from 'lucide-react'
+
+const steps = [
+  { number: '01', title: 'Set up your election', text: 'Define the ballot, dates, candidates, and eligibility rules before voting opens.' },
+  { number: '02', title: 'Verify and vote', text: 'Review the ballot, connect a wallet, then approve your own transaction.' },
+  { number: '03', title: 'Check the outcome', text: 'Inspect the on-chain transaction record and review results after voting closes.' },
+]
+const principles = [
+  { icon: Fingerprint, title: 'Your vote stays yours', text: 'Your wallet signs the transaction. The app never asks for your recovery phrase or private key.' },
+  { icon: CircleDot, title: 'Designed for verification', text: 'Transactions on Solana Devnet can be independently inspected with a block explorer.' },
+  { icon: LockKeyhole, title: 'Clear about the network', text: 'This prototype uses Devnet and sample elections. It is not a production election service.' },
+]
+const candidates = [
+  { initials: 'AM', name: 'Alex Morgan', note: 'Computer science · Year 3', selected: true },
+  { initials: 'JT', name: 'Jordan Taylor', note: 'Economics · Year 2', selected: false },
+  { initials: 'RK', name: 'Riley Kim', note: 'Environmental studies · Year 4', selected: false },
+]
 
 export default function HomePage() {
-  const features = [
-    { icon: Shield, title: 'Transparent & Verifiable', description: 'Explore a clearly labeled voting demo with simulated submissions.' },
-    { icon: Vote, title: 'Easy Voting', description: 'Try a simple voting experience designed for desktop and mobile.' },
-    { icon: Users, title: 'Election Information', description: 'Review election details and candidate information before choosing.' },
-    { icon: Lock, title: 'Safe Demo', description: 'No wallet connection, account, private key, or cloud credentials are needed to try the demo.' },
-  ]
+  const [menuOpen, setMenuOpen] = useState(false)
+  const closeMenu = () => setMenuOpen(false)
 
   return (
-    <div className="min-h-screen">
-      <nav className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center"><Shield className="mr-3 h-8 w-8 text-blue-600" /><span className="text-xl font-bold text-gray-900">VoteChain</span></div>
-          <Link href="/demo" className="rounded-lg bg-blue-600 px-5 py-2 font-medium text-white hover:bg-blue-700">Try Demo</Link>
+    <main className="min-h-screen overflow-hidden bg-[#f7f8f4] text-[#17231f]">
+      <nav aria-label="Main navigation" className="sticky top-0 z-30 border-b border-[#17231f]/10 bg-[#f7f8f4]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 sm:px-8">
+          <Link href="/" aria-label="VoteChain home" className="flex items-center gap-3"><span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#173b31] text-[#d8f36a]"><Vote className="h-5 w-5" /></span><span className="text-lg font-bold tracking-tight">VoteChain<span className="text-[#688579]">.</span></span></Link>
+          <div className="hidden items-center gap-7 md:flex"><a href="#how-it-works" className="interactive-link text-sm font-medium text-[#42534a] hover:text-[#173b31]">How it works</a><a href="#security" className="interactive-link text-sm font-medium text-[#42534a] hover:text-[#173b31]">Security</a><Link href="/organizations" className="interactive-link text-sm font-medium text-[#42534a] hover:text-[#173b31]">For organizations</Link></div>
+          <div className="hidden items-center gap-3 md:flex"><Link href="/auth" className="rounded-full px-4 py-2.5 text-sm font-semibold text-[#29443a] hover:bg-[#e9eee6]">Sign in</Link><Link href="/demo" className="interactive-link inline-flex items-center gap-2 rounded-full bg-[#173b31] px-5 py-3 text-sm font-semibold text-white hover:bg-[#215b47]">Explore the demo <ArrowUpRight className="h-4 w-4" /></Link></div>
+          <button type="button" className="grid h-11 w-11 place-items-center rounded-xl border border-[#17231f]/15 text-[#173b31] md:hidden" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
         </div>
+        {menuOpen && <div className="absolute inset-x-0 top-full border-b border-[#17231f]/10 bg-[#f7f8f4] p-5 shadow-lg md:hidden"><div className="mx-auto grid max-w-7xl gap-2"><a onClick={closeMenu} href="#how-it-works" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-white">How it works</a><a onClick={closeMenu} href="#security" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-white">Security</a><Link onClick={closeMenu} href="/organizations" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-white">For organizations</Link><Link onClick={closeMenu} href="/auth" className="rounded-xl px-3 py-3 text-sm font-medium hover:bg-white">Sign in</Link><Link onClick={closeMenu} href="/demo" className="mt-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#173b31] px-4 py-3 text-sm font-semibold text-white">Explore the demo <ArrowRight className="h-4 w-4" /></Link></div></div>}
       </nav>
 
-      <section className="px-4 pb-16 pt-20 text-center sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-4xl">
-          <p className="mb-4 inline-flex rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-800">Interactive demo · No setup required</p>
-          <h1 className="mb-6 text-4xl font-bold text-gray-900 sm:text-5xl lg:text-6xl">Explore the <span className="text-blue-600">VoteChain demo</span></h1>
-          <p className="mx-auto mb-8 max-w-3xl text-lg text-gray-600">Try the responsive voting interface and demo API on your phone. Demo submissions are simulated and saved only in your browser; they are not real Solana transactions or valid election votes.</p>
-          <Link href="/demo" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-blue-600 px-8 py-4 text-lg font-semibold text-white hover:bg-blue-700">Start the demo <ArrowRight className="h-5 w-5" /></Link>
+      <section className="relative mx-auto max-w-7xl px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:pb-28 lg:pt-24">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-36 top-8 h-[550px] w-[550px] rounded-full border border-[#173b31]/[0.07] sm:right-[-100px]" /><div aria-hidden="true" className="pointer-events-none absolute -right-12 top-24 h-[380px] w-[380px] rounded-full border border-[#173b31]/[0.08]" />
+        <div className="relative grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+          <div className="max-w-2xl motion-rise"><div className="inline-flex items-center gap-2 rounded-full border border-[#173b31]/15 bg-white px-3.5 py-2 text-xs font-semibold text-[#355d42]"><span className="motion-pulse h-2 w-2 rounded-full bg-[#6e8d43]" /> Solana voting prototype <span className="rounded-full bg-[#edf1df] px-2 py-0.5 text-[#526b2b]">DEVNET</span></div>
+            <h1 className="mt-7 text-[3.25rem] font-semibold leading-[1.02] tracking-[-.065em] text-[#17231f] sm:text-6xl lg:text-[4.65rem]">A clearer way<br className="hidden sm:block" /> to <span className="font-serif italic font-normal text-[#426c52]">cast a vote.</span></h1>
+            <p className="mt-6 max-w-xl text-base leading-7 text-[#46564d] sm:text-lg sm:leading-8">Explore a wallet-based voting experience built around transparent ballots and verifiable transactions. Start with the interactive demo—or set up an organization.</p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row"><Link href="/demo" className="interactive-link group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#173b31] px-7 text-sm font-semibold text-white shadow-lg shadow-[#173b31]/15 hover:bg-[#215b47]">Try the voting demo <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></Link><Link href="/organizations" className="interactive-link inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-[#173b31]/20 bg-white px-7 text-sm font-semibold text-[#29443a] hover:bg-[#f1f5ed]">For election teams <ArrowUpRight className="h-4 w-4" /></Link></div>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs font-medium text-[#52615a]"><span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#47745a]" /> No recovery phrase requested</span><span className="inline-flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[#47745a]" /> Devnet, not real funds</span></div>
+          </div>
+
+          <div className="relative mx-auto w-full max-w-[500px] motion-rise-delay-1 lg:mr-0"><div aria-hidden="true" className="motion-drift absolute -inset-5 rounded-[2.4rem] bg-[#dce7d7]/70 blur-2xl" /><div className="interactive-card relative overflow-hidden rounded-[1.8rem] border border-[#17231f]/10 bg-white shadow-[0_32px_100px_-45px_rgba(27,58,43,.38)]">
+            <div className="flex items-center justify-between border-b border-[#17231f]/[0.08] px-5 py-4 sm:px-6"><div className="flex items-center gap-2.5"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eaf0e7] text-[#37634b]"><Vote className="h-4 w-4" /></span><div><p className="text-sm font-semibold">Student Council Election</p><p className="text-[11px] text-[#68756d]">Interactive ballot preview</p></div></div><span className="inline-flex items-center gap-1.5 rounded-full bg-[#f2f5e8] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#526b2b]"><span className="h-1.5 w-1.5 rounded-full bg-[#718c3a]" /> Preview</span></div>
+            <div className="px-5 pb-5 pt-6 sm:px-6 sm:pb-6"><div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[.13em] text-[#52615a]"><span>President</span><span>Choose one</span></div><div className="mt-4 space-y-3">{candidates.map((candidate) => <div key={candidate.initials} className={`interactive-card flex items-center gap-3 rounded-2xl border p-3.5 ${candidate.selected ? 'border-[#6a9174] bg-[#f5f8f2] ring-2 ring-[#6a9174]/10' : 'border-[#17231f]/[0.10] bg-white'}`}><span className={`grid h-10 w-10 place-items-center rounded-xl text-xs font-bold ${candidate.selected ? 'bg-[#dce9d9] text-[#315d42]' : 'bg-[#f0f1eb] text-[#52615a]'}`}>{candidate.initials}</span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{candidate.name}</p><p className="mt-0.5 truncate text-xs text-[#68756d]">{candidate.note}</p></div><span className={`grid h-5 w-5 place-items-center rounded-full border ${candidate.selected ? 'border-[#47745a] bg-[#47745a] text-white' : 'border-[#aab4aa]'}`}>{candidate.selected && <Check className="h-3 w-3" />}</span></div>)}</div><Link href="/demo" className="interactive-link mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#173b31] text-sm font-semibold text-white hover:bg-[#215b47]">Connect wallet to continue <WalletCards className="h-4 w-4" /></Link><div className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] text-[#52615a]"><ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#47745a]" /> Your wallet reviews and signs each vote transaction</div></div><div className="flex items-center justify-between border-t border-[#17231f]/[0.08] bg-[#fbfcf9] px-5 py-3.5 text-[11px] text-[#52615a] sm:px-6"><span className="inline-flex items-center gap-1.5"><CircleDot className="h-3.5 w-3.5 text-[#52785b]" /> Solana Devnet</span><span>Sample candidates</span></div>
+          </div><div className="motion-rise-delay-2 absolute -bottom-5 -left-7 hidden items-center gap-3 rounded-2xl border border-[#17231f]/10 bg-white px-4 py-3 shadow-xl sm:flex"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#eff4e8] text-[#526b2b]"><BarChart3 className="h-4 w-4" /></span><div><p className="text-xs font-semibold">Verifiable by design</p><p className="mt-0.5 text-[10px] text-[#52615a]">Inspect transactions on-chain</p></div><ArrowDownRight className="ml-2 h-4 w-4 text-[#658344]" /></div></div>
         </div>
       </section>
 
-      <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {features.map(({ icon: Icon, title, description }) => (
-            <article key={title} className="rounded-xl bg-gray-50 p-6 text-center hover:shadow-lg">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100"><Icon className="h-6 w-6 text-blue-600" /></div>
-              <h2 className="mb-2 text-xl font-semibold text-gray-900">{title}</h2>
-              <p className="text-gray-600">{description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <section aria-label="Platform principles" className="border-y border-[#17231f]/10 bg-[#eef1e9]"><div className="mx-auto grid max-w-7xl gap-6 px-5 py-6 sm:grid-cols-3 sm:px-8">{[['Wallet-first', 'You authorize your own vote'], ['Public ledger', 'Transactions are inspectable'], ['Prototype', 'Currently running on Devnet']].map(([title, detail]) => <div key={title} className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-white text-[#426c52]"><Check className="h-4 w-4" /></span><div><p className="text-sm font-semibold">{title}</p><p className="mt-1 text-xs text-[#52615a]">{detail}</p></div></div>)}</div></section>
 
-      <section className="bg-gray-50 px-4 py-16 text-center sm:px-6 lg:px-8">
-        <h2 className="mb-4 text-3xl font-bold text-gray-900">How to try it</h2>
-        <p className="mx-auto mb-8 max-w-2xl text-gray-600">Open the demo, select an election and candidate, then submit. The API validates the selection and returns a clearly marked demo receipt.</p>
-        <Link href="/demo" className="inline-flex min-h-12 items-center gap-2 rounded-lg bg-blue-600 px-8 py-4 font-semibold text-white hover:bg-blue-700">Open interactive demo <ArrowRight className="h-5 w-5" /></Link>
-      </section>
+      <section id="how-it-works" className="mx-auto max-w-7xl scroll-mt-24 px-5 py-20 sm:px-8 lg:py-28"><div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:gap-20"><div className="motion-rise"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#426c52]">Simple by design</p><h2 className="mt-4 max-w-md text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">From ballot setup to a result you can inspect.</h2><p className="mt-5 max-w-md text-sm leading-7 text-[#52615a]">A voting interface should make the process easy to follow without asking voters to trust a black box.</p><Link href="/demo" className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-[#315e45] hover:underline">Walk through the demo <ChevronRight className="h-4 w-4" /></Link></div><div className="divide-y divide-[#17231f]/10 border-y border-[#17231f]/10">{steps.map((step, index) => <article key={step.number} className={`grid gap-3 py-6 sm:grid-cols-[64px_1fr] motion-rise-delay-${Math.min(index + 1, 2)}`}><span className="font-mono text-xs font-semibold text-[#52615a]">{step.number}</span><div><h3 className="text-lg font-semibold tracking-tight">{step.title}</h3><p className="mt-2 max-w-xl text-sm leading-6 text-[#52615a]">{step.text}</p></div></article>)}</div></div></section>
 
-      <Footer showNewsletter={true} compact={false} />
-    </div>
+      <section id="security" className="scroll-mt-20 bg-[#173b31] px-5 py-20 text-white sm:px-8 lg:py-24"><div className="mx-auto max-w-7xl"><div className="max-w-xl"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#d8f36a]">Built on clear principles</p><h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-.04em] sm:text-4xl">Trust starts with knowing exactly what you’re using.</h2></div><div className="mt-12 grid gap-4 md:grid-cols-3">{principles.map(({ icon: Icon, title, text }) => <article key={title} className="interactive-card rounded-2xl border border-white/15 bg-white/[0.06] p-6"><span className="grid h-11 w-11 place-items-center rounded-xl bg-[#d8f36a]/15 text-[#e2f79b]"><Icon className="h-5 w-5" /></span><h3 className="mt-5 text-lg font-semibold">{title}</h3><p className="mt-2 text-sm leading-6 text-[#e0e9e3]">{text}</p></article>)}</div><div className="mt-8 flex items-start gap-3 rounded-2xl border border-[#d8f36a]/30 bg-[#d8f36a]/10 p-4 text-sm leading-6 text-[#f0f5e7]"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#e2f79b]" /><p><strong className="text-white">Important:</strong> This project is a prototype. The interactive ballot uses Solana Devnet and sample elections. It is not ready for official, high-stakes, or production elections.</p></div></div></section>
+
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:py-20"><div className="flex flex-col items-start justify-between gap-6 rounded-[1.75rem] bg-[#e9eee4] p-7 sm:p-10 md:flex-row md:items-center"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#426c52]">Explore what’s possible</p><h2 className="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">See the ballot for yourself.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-[#46564d]">Try the prototype, or start an organization application to explore the election-management flow.</p></div><div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"><Link href="/demo" className="interactive-link inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-[#173b31] px-6 text-sm font-semibold text-white hover:bg-[#215b47]">Open demo <ArrowRight className="h-4 w-4" /></Link><Link href="/organizations" className="interactive-link inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#173b31]/20 bg-white px-6 text-sm font-semibold text-[#29443a] hover:bg-[#f9fbf7]">For organizations <ArrowUpRight className="h-4 w-4" /></Link></div></div></section>
+
+      <footer className="border-t border-[#17231f]/10 px-5 py-7 sm:px-8"><div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><Link href="/" className="flex items-center gap-2.5"><span className="grid h-8 w-8 place-items-center rounded-xl bg-[#173b31] text-[#d8f36a]"><Vote className="h-4 w-4" /></span><span className="text-sm font-bold">VoteChain</span></Link><p className="text-xs text-[#52615a]">An open prototype for transparent voting. Solana Devnet · No real funds.</p><div className="flex gap-5 text-xs font-medium text-[#42534a]"><Link href="/auth" className="hover:underline">Sign in</Link><Link href="/demo" className="hover:underline">Demo</Link><Link href="/organizations" className="hover:underline">Organizations</Link></div></div></footer>
+    </main>
   )
 }

@@ -1,8 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: #f7f8f4;
+  --foreground: #17231f;
+  --brand: #173b31;
+  --brand-hover: #215b47;
+  --muted: #52615a;
+  --line: #dce2d9;
+  --accent: #d8f36a;
 }
 
 @theme inline {
@@ -12,15 +18,51 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid #47745a;
+  outline-offset: 3px;
+}
+
+::selection { background: #d8f36a; color: #17231f; }
+
+/* Small, purposeful motion adds feedback without making the voting flow noisy. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slow-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -9px, 0); }
+}
+@keyframes soft-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(104 137 83 / 0.18); }
+  50% { box-shadow: 0 0 0 7px rgb(104 137 83 / 0); }
+}
+.motion-rise { animation: rise-in 650ms cubic-bezier(.2,.7,.2,1) both; }
+.motion-rise-delay-1 { animation: rise-in 700ms 100ms cubic-bezier(.2,.7,.2,1) both; }
+.motion-rise-delay-2 { animation: rise-in 750ms 180ms cubic-bezier(.2,.7,.2,1) both; }
+.motion-drift { animation: slow-drift 7s ease-in-out infinite; }
+.motion-pulse { animation: soft-pulse 2.4s ease-out infinite; }
+.interactive-card { transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease; }
+.interactive-card:hover { transform: translateY(-3px); box-shadow: 0 18px 45px -28px rgb(23 59 49 / .3); }
+.interactive-link { transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.interactive-link:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
