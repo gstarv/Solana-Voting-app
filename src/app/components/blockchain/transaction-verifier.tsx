@@ -1,132 +1,72 @@
 'use client'
 
 import { useState } from 'react'
+import { useConnection } from '@solana/wallet-adapter-react'
+import { PublicKey } from '@solana/web3.js'
+import { AlertCircle, CheckCircle, ExternalLink, Search } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
-import { Badge } from '../ui/badge'
-import { CheckCircle, XCircle, Search, ExternalLink } from 'lucide-react'
+
+const signaturePattern = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/
+
+type VerificationResult = { kind: 'confirmed' | 'pending' | 'failed' | 'unknown'; message: string }
 
 export function TransactionVerifier() {
-  const [transactionHash, setTransactionHash] = useState('')
+  const { connection } = useConnection()
+  const [signature, setSignature] = useState('')
   const [verifying, setVerifying] = useState(false)
-  const [verificationResult, setVerificationResult] = useState<{
-    verified: boolean
-    details?: string
-  } | null>(null)
+  const [error, setError] = useState('')
+  const [result, setResult] = useState<VerificationResult | null>(null)
 
-  const verifyTransaction = async () => {
-    if (!transactionHash.trim()) return
+  async function verifyTransaction() {
+    const candidate = signature.trim()
+    setError('')
+    setResult(null)
+    if (!signaturePattern.test(candidate)) {
+      setError('Enter a valid Solana transaction signature.')
+      return
+    }
 
     setVerifying(true)
-    
-    // Simulate blockchain verification
-    await new Promise(resolve => setTimeout(resolve, 2000))
-    
-    // Mock verification result
-    const isVerified = Math.random() > 0.3 // 70% chance of success for demo
-    
-    setVerificationResult({
-      verified: isVerified,
-      details: isVerified 
-        ? 'Transaction confirmed on Solana blockchain'
-        : 'Transaction not found or failed'
-    })
-    
-    setVerifying(false)
+    try {
+      // Reject malformed base58 values early. RPC status verifies transaction
+      // confirmation only; it does not prove a vote was eligible or correctly counted.
+      new PublicKey(candidate)
+      const response = await connection.getSignatureStatuses([candidate], { searchTransactionHistory: true })
+      const status = response.value[0]
+      if (!status) {
+        setResult({ kind: 'unknown', message: 'This signature was not found in the configured Solana network. Check the signature and network, then try again.' })
+      } else if (status.err) {
+        setResult({ kind: 'failed', message: 'The transaction was found, but Solana reports that it failed.' })
+      } else if (status.confirmationStatus === 'confirmed' || status.confirmationStatus === 'finalized') {
+        setResult({ kind: 'confirmed', message: `Transaction ${status.confirmationStatus}. This confirms chain status only; it does not independently verify voter eligibility or ballot correctness.` })
+      } else {
+        setResult({ kind: 'pending', message: 'The transaction is visible but is not confirmed yet. Check again shortly.' })
+      }
+    } catch {
+      setError('Could not query the configured Solana RPC. Check your connection and network, then retry.')
+    } finally {
+      setVerifying(false)
+    }
   }
 
-  const resetVerification = () => {
-    setVerificationResult(null)
-    setTransactionHash('')
-  }
+  const cluster = process.env.NEXT_PUBLIC_SOLANA_NETWORK || 'devnet'
+  const explorerUrl = result && signaturePattern.test(signature.trim())
+    ? `https://explorer.solana.com/tx/${encodeURIComponent(signature.trim())}?cluster=${encodeURIComponent(cluster)}`
+    : null
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <CheckCircle className="h-5 w-5" />
-          Verify Transaction
-        </CardTitle>
-      </CardHeader>
+      <CardHeader><CardTitle className="flex items-center gap-2"><Search className="h-5 w-5" />Verify transaction status</CardTitle><p className="text-sm text-slate-600">Checks the signature against the configured Solana RPC. A confirmed transaction alone does not prove that a vote was eligible or correctly counted.</p></CardHeader>
       <CardContent className="space-y-4">
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Transaction Hash</label>
-          <div className="flex gap-2">
-            <Input
-              placeholder="Enter transaction hash..."
-              value={transactionHash}
-              onChange={(e) => setTransactionHash(e.target.value)}
-              className="font-mono text-sm"
-            />
-            <Button 
-              onClick={verifyTransaction} 
-              disabled={!transactionHash.trim() || verifying}
-              className="flex items-center gap-2"
-            >
-              <Search className="h-4 w-4" />
-              Verify
-            </Button>
-          </div>
-        </div>
-
-        {verificationResult && (
-          <div className={`p-4 border rounded-lg ${
-            verificationResult.verified 
-              ? 'border-green-200 bg-green-50' 
-              : 'border-red-200 bg-red-50'
-          }`}>
-            <div className="flex items-center gap-3">
-              {verificationResult.verified ? (
-                <CheckCircle className="h-6 w-6 text-green-600" />
-              ) : (
-                <XCircle className="h-6 w-6 text-red-600" />
-              )}
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="font-medium">
-                    {verificationResult.verified ? 'Verified' : 'Not Verified'}
-                  </span>
-                  <Badge 
-                    variant={verificationResult.verified ? "success" : "destructive"}
-                    className={
-                      verificationResult.verified 
-                        ? "bg-green-100 text-green-800" 
-                        : "bg-red-100 text-red-800"
-                    }
-                  >
-                    {verificationResult.verified ? 'Success' : 'Failed'}
-                  </Badge>
-                </div>
-                <p className="text-sm text-gray-600">{verificationResult.details}</p>
-              </div>
-            </div>
-            
-            {verificationResult.verified && (
-              <div className="flex gap-2 mt-3">
-                <Button variant="outline" size="sm" className="flex items-center gap-2">
-                  <ExternalLink className="h-4 w-4" />
-                  View on Explorer
-                </Button>
-                <Button variant="outline" size="sm" onClick={resetVerification}>
-                  Verify Another
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {verifying && (
-          <div className="p-4 border border-blue-200 bg-blue-50 rounded-lg">
-            <div className="flex items-center gap-3">
-              <div className="animate-spin rounded-full h-5 w-5 border-2 border-blue-600 border-t-transparent"></div>
-              <div>
-                <p className="font-medium text-sm">Verifying transaction...</p>
-                <p className="text-sm text-gray-600">Checking Solana blockchain</p>
-              </div>
-            </div>
-          </div>
-        )}
+        <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(event) => { event.preventDefault(); void verifyTransaction() }}>
+          <label htmlFor="transaction-signature" className="sr-only">Solana transaction signature</label>
+          <Input id="transaction-signature" autoComplete="off" spellCheck={false} placeholder="Enter Solana transaction signature" value={signature} onChange={(event) => { setSignature(event.target.value); setResult(null); setError('') }} className="min-h-11 font-mono text-sm" />
+          <Button type="submit" disabled={!signature.trim() || verifying} className="min-h-11 shrink-0">{verifying ? 'Checking…' : 'Check status'}</Button>
+        </form>
+        {error && <p role="alert" className="flex items-start gap-2 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>}
+        {result && <div role="status" aria-live="polite" className={`rounded-xl border p-4 ${result.kind === 'confirmed' ? 'border-emerald-300 bg-emerald-50 text-emerald-950' : result.kind === 'failed' ? 'border-rose-300 bg-rose-50 text-rose-950' : 'border-amber-300 bg-amber-50 text-amber-950'}`}><div className="flex items-start gap-3">{result.kind === 'confirmed' ? <CheckCircle className="mt-0.5 h-5 w-5 shrink-0" /> : <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />}<div><p className="font-semibold capitalize">{result.kind === 'unknown' ? 'Not found' : result.kind}</p><p className="mt-1 text-sm leading-6">{result.message}</p>{explorerUrl && <a href={explorerUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-10 items-center gap-2 font-semibold underline">Open in Solana Explorer <ExternalLink className="h-4 w-4" /></a>}</div></div></div>}
       </CardContent>
     </Card>
   )
